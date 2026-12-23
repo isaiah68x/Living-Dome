@@ -50,13 +50,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </div>
 <div class="legend"><span><i class="dot" style="background:#f4cf8a"></i>Sunlight</span><span><i class="dot" style="background:#b8e5b2"></i>Living things</span><span><i class="dot" style="background:#c2b5ed"></i>Unknown</span></div>
 <div class="hint">Drag to look around · Scroll or pinch to zoom · Tap a creature to observe</div>
-<div class="bottom"><button id="observe" class="active">◉ Observe</button><button id="map">⌖ World view</button><button id="log">≋ Discoveries</button></div>
+<div class="bottom"><button id="observe" class="active">◉ Observe</button><button id="map">⌖ World view</button><button id="log">≋ Discoveries</button><button id="save">↧ Save</button></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
 (()=>{
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
-let W=0,H=0,dpr=1,day=1,tick=0,speed=1,weather='Clear',rain=0,zoom=1,camX=0,camY=0,drag=null,mode='observe',selected=null,blessing=0,worldTime=0;
+let W=0,H=0,dpr=1,day=1,tick=0,speed=1,weather='Clear',rain=0,zoom=1,camX=0,camY=0,drag=null,mode='observe',selected=null,blessing=0,worldTime=0,lastBirth=0;\nconst journal=[];function record(message){journal.unshift('Day '+String(day).padStart(3,'0')+' · '+message);if(journal.length>40)journal.pop()}
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const creatures=[],plants=[],particles=[],stars=[];
 const names=['Mira','Oru','Tavi','Nemi','Aru','Veya','Koro','Seli','Uma','Iro'];
@@ -65,10 +65,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
 function addPlant(x=rand(-900,900),y=rand(-600,600),type=Math.random()){
- plants.push({x,y,r:rand(2,5),h:rand(5,17),phase:rand(0,7),type:type<.15?'flower':type<.35?'fern':'grass',color:pick(['#7fa77a','#a2bd83','#c4b477','#799a7c','#d0a2a0']),age:0});
+ plants.push({x,y,r:rand(2,5),h:rand(5,17),phase:rand(0,7),type:type<.15?'flower':type<.35?'fern':'grass',color:pick(['#7fa77a','#a2bd83','#c4b477','#799a7c','#d0a2a0']),age:0,food:rand(20,45)});
 }
 function addCreature(x=rand(-700,700),y=rand(-450,450),kind=pick(species)){
- creatures.push({id:Math.random().toString(36).slice(2),x,y,vx:rand(-.5,.5),vy:rand(-.5,.5),kind,age:rand(10,90),energy:rand(45,90),name:pick(names),dir:rand(0,6.28),wander:rand(20,100),hunger:0,glow:0});
+ creatures.push({id:Math.random().toString(36).slice(2),x,y,vx:rand(-.5,.5),vy:rand(-.5,.5),kind,age:rand(10,90),energy:rand(55,90),name:pick(names),dir:rand(0,6.28),wander:rand(20,100),hunger:0,glow:0,children:0});
 }
 for(let i=0;i<370;i++)addPlant();
 for(let i=0;i<42;i++)addCreature();
@@ -105,10 +105,10 @@ function update(){
  tick++;worldTime+=speed;
  if(tick%(220/speed|0)===0){day++;document.getElementById('day').textContent=String(day).padStart(3,'0')}
  if(tick%900===0){weather=pick(['Clear','Soft wind','Cloudy','Clear']);document.getElementById('weather').textContent=weather}
- if(tick%1200===0&&creatures.length<100){let parents=creatures.filter(c=>c.energy>65&&c.age>60);if(parents.length>1){let p=pick(parents);addCreature(p.x+rand(-30,30),p.y+rand(-30,30),p.kind);toast('A new life has entered the world.')} }
- creatures.forEach(c=>{c.age+=.002*speed;c.energy-=.008*speed;c.wander-=speed;if(c.wander<=0){c.dir+=rand(-1.8,1.8);c.wander=rand(30,100)}c.vx+=(Math.cos(c.dir)*c.kind.speed-c.vx)*.025*speed;c.vy+=(Math.sin(c.dir)*c.kind.speed-c.vy)*.025*speed;c.x+=c.vx*speed;c.y+=c.vy*speed;if(Math.abs(c.x)>1050||Math.abs(c.y)>750)c.dir+=Math.PI*.7;if(c.energy<40&&Math.random()<.02){c.energy+=12}if(c.glow>0)c.glow-=.01*speed});
- for(let i=creatures.length-1;i>=0;i--)if(creatures[i].energy<=0||creatures[i].age>500)creatures.splice(i,1);
- plants.forEach(p=>p.age+=.001*speed);if(rain>0){rain-=.01*speed;if(tick%6===0&&plants.length<650)addPlant();}if(blessing>0){blessing-=.01*speed;creatures.forEach(c=>c.glow=.5)}
+ if(tick%500===0&&creatures.length<100){let parents=creatures.filter(c=>c.energy>78&&c.age>45&&c.children<3);let pair=null;for(let i=0;i<parents.length&&!pair;i++)for(let j=i+1;j<parents.length;j++)if(parents[i].kind===parents[j].kind&&Math.hypot(parents[i].x-parents[j].x,parents[i].y-parents[j].y)<65){pair=[parents[i],parents[j]];break}if(pair&&tick-lastBirth>350){let p=pair[0];let baby=addCreature(p.x+rand(-16,16),p.y+rand(-16,16),p.kind);pair.forEach(q=>{q.energy-=22;q.children++});lastBirth=tick;record('A young '+p.kind.name+' was born.');toast('A new '+p.kind.name+' has been born.')} }
+ creatures.forEach(c=>{c.age+=.002*speed;c.energy-=.012*speed;c.wander-=speed;if(c.wander<=0){c.dir+=rand(-1.8,1.8);c.wander=rand(30,100)}c.vx+=(Math.cos(c.dir)*c.kind.speed-c.vx)*.025*speed;c.vy+=(Math.sin(c.dir)*c.kind.speed-c.vy)*.025*speed;c.x+=c.vx*speed;c.y+=c.vy*speed;if(Math.abs(c.x)>1050||Math.abs(c.y)>750)c.dir+=Math.PI*.7;if(c.energy<72){let food=null,fd=95;plants.forEach(p=>{let d=Math.hypot(p.x-c.x,p.y-c.y);if(p.food>2&&d<fd){food=p;fd=d}});if(food){c.dir=Math.atan2(food.y-c.y,food.x-c.x);if(fd<13){food.food-=2.5;c.energy=Math.min(100,c.energy+1.8);c.hunger=0}else c.hunger++}else c.hunger++}if(c.glow>0)c.glow-=.01*speedif(c.glow>0)c.glow-=.01*speed});
+ for(let i=creatures.length-1;i>=0;i--)if(creatures[i].energy<=0||creatures[i].age>500){let dead=creatures[i];record(dead.name+' the '+dead.kind.name+' has died. New growth may rise where life ends.');addPlant(dead.x,dead.y,.2);creatures.splice(i,1)}
+ plants.forEach(p=>{p.age+=.001*speed;p.food=Math.min(45,p.food+(rain>0?.16:.035)*speed)});if(rain>0){rain-=.01*speed;if(tick%6===0&&plants.length<650)addPlant();}if(tick%90===0&&plants.length<650&&Math.random()<.35){let p=pick(plants);addPlant(p.x+rand(-45,45),p.y+rand(-45,45));}if(blessing>0){blessing-=.01*speed;creatures.forEach(c=>c.glow=.5)}
  particles.forEach(p=>{p.x+=p.vx*speed;p.y+=p.vy*speed;p.life-=.012*speed});for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
  if(tick%45===0){document.getElementById('population').textContent=creatures.length;let balance=clamp(Math.round(55+plants.length/18-creatures.length*.22),10,99);document.getElementById('balance').textContent=balance+'%';document.getElementById('healthbar').style.width=balance+'%';document.getElementById('era').textContent=day<20?'First Dawn':day<80?'Age of Wandering':day<180?'Green Age':'Age of Memory'}
 }
@@ -122,7 +122,7 @@ canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){let p=screenToWorl
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*(e.deltaY<0?1.12:.89),.55,2.6)},{passive:false});
 document.getElementById('observe').onclick=()=>{mode='observe';document.getElementById('observe').classList.add('active');document.getElementById('map').classList.remove('active');toast('Observation mode.')};
 document.getElementById('map').onclick=()=>{mode=mode==='map'?'observe':'map';document.getElementById('map').classList.toggle('active',mode==='map');document.getElementById('observe').classList.toggle('active',mode!=='map');toast(mode==='map'?'World overview.':'Back to the living world.')};
-document.getElementById('log').onclick=()=>toast('Discoveries: new lives, changing weather, and a world still becoming.');
+document.getElementById('log').onclick=()=>{let latest=journal.slice(0,4);toast(latest.length?latest.join(' / '):'The world is quiet. Its first discoveries are still ahead.')};\ndocument.getElementById('save').onclick=()=>{try{localStorage.setItem('living-dome-save',JSON.stringify({day,tick,worldTime,weather,plants,creatures,journal}));toast('World saved on this device.')}catch(e){toast('This browser could not save the world.')}};\ntry{let saved=JSON.parse(localStorage.getItem('living-dome-save')||'null');if(saved&&saved.plants&&saved.creatures){day=saved.day||1;tick=saved.tick||0;worldTime=saved.worldTime||0;weather=saved.weather||'Clear';plants.splice(0,plants.length,...saved.plants);creatures.splice(0,creatures.length,...saved.creatures);journal.push(...(saved.journal||[]));document.getElementById('day').textContent=String(day).padStart(3,'0');document.getElementById('weather').textContent=weather;document.getElementById('population').textContent=creatures.length;record('Your saved world has awakened.')}}catch(e){console.warn('Save could not be loaded',e)}\nsetInterval(()=>{try{localStorage.setItem('living-dome-save',JSON.stringify({day,tick,worldTime,weather,plants,creatures,journal}))}catch(e){}},15000);
 })();
 </script>
 </body></html>
