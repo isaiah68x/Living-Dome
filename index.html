@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b20">
+<title>Living Dome — A World That Grows</title>
+<style>
+:root{color-scheme:dark;--ink:#e9f0e7;--muted:#9eafa9;--glass:rgba(13,25,29,.82);--line:rgba(222,239,220,.13);--mint:#b5e6bb;--gold:#f1ca83}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b20;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;color:inherit;border:1px solid var(--line);background:rgba(255,255,255,.055);border-radius:12px;padding:10px 12px;cursor:pointer;transition:.18s}button:hover{background:rgba(255,255,255,.12);border-color:rgba(181,230,187,.4)}button:active{transform:scale(.97)}button.active{background:rgba(181,230,187,.17);border-color:rgba(181,230,187,.5);color:#d9f7d9}
+#app{position:relative;width:100%;height:100%;isolation:isolate;background:radial-gradient(ellipse at 50% 38%,#304a46,#17272b 70%,#101b20)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;z-index:3;top:0;left:0;right:0;padding:18px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}.brand,.stats,.toolbar,.panel,.bottom{pointer-events:auto}.brand{display:flex;gap:11px;align-items:center}.mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#c5edc5,#739d83);display:grid;place-items:center;color:#15251e;font-size:20px;box-shadow:0 5px 25px #0005}.brand h1{font-size:15px;letter-spacing:.16em;text-transform:uppercase;margin:0;font-weight:750}.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:.05em}.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.stat{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);padding:8px 11px;border-radius:12px;min-width:74px}.stat small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.12em}.stat b{display:block;margin-top:3px;font-size:13px;font-weight:650}
+.panel{position:absolute;z-index:3;top:88px;left:18px;width:210px;background:var(--glass);border:1px solid var(--line);border-radius:17px;padding:14px;backdrop-filter:blur(18px);box-shadow:0 16px 55px #0003}.eyebrow{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);font-weight:700}.panel h2{font-size:14px;margin:7px 0 5px}.panel p{font-size:11px;color:var(--muted);line-height:1.55;margin:0}.meter{height:4px;border-radius:9px;background:#ffffff16;margin:12px 0 5px;overflow:hidden}.meter i{display:block;height:100%;width:72%;background:linear-gradient(90deg,#86bd93,#d4df9a);border-radius:9px}.panel .rowline{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.toolbar{position:absolute;z-index:4;right:18px;top:88px;width:190px;display:flex;flex-direction:column;gap:8px}.toolbox{background:var(--glass);border:1px solid var(--line);border-radius:17px;padding:12px;backdrop-filter:blur(18px)}.toolbox .eyebrow{margin:2px 2px 9px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions button{font-size:10px;min-height:54px;text-align:left;line-height:1.3}.actions button span{display:block;font-size:17px;margin-bottom:4px}.speedrow{display:flex;gap:6px}.speedrow button{flex:1;font-size:10px;padding:8px 3px}
+.bottom{position:absolute;z-index:3;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:7px;backdrop-filter:blur(18px);max-width:calc(100% - 24px)}.bottom button{font-size:11px;white-space:nowrap;padding:9px 12px}.hint{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);font-size:10px;color:#d9e6d5a8;text-align:center;white-space:nowrap;pointer-events:none}
+.toast{position:absolute;z-index:8;left:50%;top:75px;transform:translate(-50%,-10px);opacity:0;background:#172b27;border:1px solid #a9d7ac55;padding:10px 15px;border-radius:12px;font-size:12px;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+.legend{position:absolute;z-index:2;left:20px;bottom:20px;display:flex;gap:12px;color:#d6e4d0b5;font-size:9px;pointer-events:none}.legend span{display:flex;align-items:center;gap:5px}.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+@media(max-width:700px){.top{padding:12px}.brand p{display:none}.brand h1{font-size:12px}.mark{width:32px;height:32px}.stats{gap:5px}.stat{min-width:57px;padding:6px 7px}.stat small{font-size:8px}.stat b{font-size:11px}.panel{top:auto;bottom:78px;left:10px;width:145px;padding:10px}.panel h2{font-size:12px}.panel p{font-size:9px}.toolbar{top:auto;bottom:78px;right:10px;width:145px}.toolbox{padding:9px}.actions{gap:5px}.actions button{min-height:45px;padding:7px;font-size:9px}.actions button span{font-size:14px;margin-bottom:2px}.speedbox{display:none}.bottom{bottom:9px;gap:4px;padding:5px}.bottom button{font-size:10px;padding:8px 9px}.hint{display:none}.legend{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="world"></canvas>
+<div class="top">
+ <div class="brand"><div class="mark">✧</div><div><h1>Living Dome</h1><p>A small world, unfolding on its own</p></div></div>
+ <div class="stats">
+  <div class="stat"><small>Era</small><b id="era">First Dawn</b></div>
+  <div class="stat"><small>Day</small><b id="day">001</b></div>
+  <div class="stat"><small>Life</small><b id="population">42</b></div>
+  <div class="stat"><small>World</small><b id="weather">Clear</b></div>
+ </div>
+</div>
+<div class="panel">
+ <div class="eyebrow">World observation</div><h2 id="biome">The Green Reach</h2>
+ <p id="description">A young ecosystem is taking root. Small lives move between the grasses, learning the shape of their home.</p>
+ <div class="meter"><i id="healthbar"></i></div>
+ <div class="rowline"><span>Ecological balance</span><b id="balance">72%</b></div>
+</div>
+<div class="toolbar">
+ <div class="toolbox"><div class="eyebrow">Your influence</div>
+  <div class="actions">
+   <button data-action="rain"><span>☂</span>Call rain</button>
+   <button data-action="bloom"><span>✿</span>New growth</button>
+   <button data-action="creature"><span>◉</span>Seed a life</button>
+   <button data-action="bless"><span>✧</span>Great blessing</button>
+  </div>
+ </div>
+ <div class="toolbox speedbox"><div class="eyebrow">Time flow</div><div class="speedrow"><button data-speed="0">Pause</button><button data-speed="1" class="active">1×</button><button data-speed="3">3×</button></div></div>
+</div>
+<div class="legend"><span><i class="dot" style="background:#f4cf8a"></i>Sunlight</span><span><i class="dot" style="background:#b8e5b2"></i>Living things</span><span><i class="dot" style="background:#c2b5ed"></i>Unknown</span></div>
+<div class="hint">Drag to look around · Scroll or pinch to zoom · Tap a creature to observe</div>
+<div class="bottom"><button id="observe" class="active">◉ Observe</button><button id="map">⌖ World view</button><button id="log">≋ Discoveries</button></div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,day=1,tick=0,speed=1,weather='Clear',rain=0,zoom=1,camX=0,camY=0,drag=null,mode='observe',selected=null,blessing=0,worldTime=0;
+const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const creatures=[],plants=[],particles=[],stars=[];
+const names=['Mira','Oru','Tavi','Nemi','Aru','Veya','Koro','Seli','Uma','Iro'];
+const species=[{name:'Mossback',color:'#d9ad78',size:5,speed:.35,food:'plants'},{name:'Glimmerfox',color:'#e7b5a0',size:4,speed:.7,food:'plants'},{name:'Duskling',color:'#a9b7dc',size:3,speed:.55,food:'seeds'}];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function addPlant(x=rand(-900,900),y=rand(-600,600),type=Math.random()){
+ plants.push({x,y,r:rand(2,5),h:rand(5,17),phase:rand(0,7),type:type<.15?'flower':type<.35?'fern':'grass',color:pick(['#7fa77a','#a2bd83','#c4b477','#799a7c','#d0a2a0']),age:0});
+}
+function addCreature(x=rand(-700,700),y=rand(-450,450),kind=pick(species)){
+ creatures.push({id:Math.random().toString(36).slice(2),x,y,vx:rand(-.5,.5),vy:rand(-.5,.5),kind,age:rand(10,90),energy:rand(45,90),name:pick(names),dir:rand(0,6.28),wander:rand(20,100),hunger:0,glow:0});
+}
+for(let i=0;i<370;i++)addPlant();
+for(let i=0;i<42;i++)addCreature();
+for(let i=0;i<100;i++)stars.push({x:Math.random(),y:Math.random(),a:rand(.1,.8),r:rand(.4,1.4)});
+function worldToScreen(x,y){return{x:W/2+(x-camX)*zoom,y:H/2+(y-camY)*zoom}}
+function screenToWorld(x,y){return{x:(x-W/2)/zoom+camX,y:(y-H/2)/zoom+camY}}
+function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function draw(){
+ const t=(worldTime%2400)/2400,night=Math.max(0,Math.sin(t*Math.PI*2-Math.PI/2)*-.5+.5);
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,night?'#17283b':'#6d9a9a');sky.addColorStop(.55,night?'#263d46':'#a9b99a');sky.addColorStop(1,night?'#182d32':'#425e4c');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ if(night){ctx.save();stars.forEach(s=>{ctx.globalAlpha=s.a*(.5+.5*Math.sin(tick*.03+s.x*30));ctx.fillStyle='#e6eddb';ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,7);ctx.fill()});ctx.restore()}
+ // Dome rim and horizon
+ const domeR=Math.min(W*.49,H*.72)*zoom;ctx.save();ctx.translate(W/2,H/2);ctx.strokeStyle=night?'#b4d0dc55':'#f2f4d055';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,domeR*1.7,domeR*.86,0,Math.PI,Math.PI*2);ctx.stroke();ctx.restore();
+ // sun and moon glide opposite ways
+ const sx=W*(.12+.76*t),sy=H*(.27+.2*Math.sin(t*Math.PI));ctx.save();ctx.shadowBlur=30;ctx.shadowColor='#ffe1a0';ctx.fillStyle='#ffe0a0';ctx.beginPath();ctx.arc(sx,sy,16,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#f9edc8';ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(W-sx,H-sy*.65,10,0,7);ctx.fill();ctx.restore();
+ // distant hills
+ ctx.fillStyle=night?'#253b3a':'#66816a';ctx.beginPath();ctx.moveTo(0,H*.59);for(let x=0;x<=W+20;x+=20)ctx.lineTo(x,H*.56+Math.sin(x*.008)*25+Math.sin(x*.021)*9);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ // ground plane
+ const ground=ctx.createLinearGradient(0,H*.55,0,H);ground.addColorStop(0,night?'#263f39':'#78936a');ground.addColorStop(1,night?'#172e2c':'#344e3d');ctx.fillStyle=ground;ctx.fillRect(0,H*.57,W,H*.43);
+ ctx.save();ctx.beginPath();ctx.rect(0,H*.56,W,H*.44);ctx.clip();
+ // subtle terrain patches
+ for(let i=0;i<34;i++){let x=((i*173+camX*.15)% (W+100)+W+100)%(W+100)-50,y=H*.59+(i*47%Math.max(1,H*.4));ctx.fillStyle=i%2?'#c6c48a0b':'#d8e2ad0a';ctx.beginPath();ctx.ellipse(x,y,rand(20,60),rand(5,17),0,0,7);ctx.fill()}
+ plants.forEach(p=>{const s=worldToScreen(p.x,p.y);if(s.x<-20||s.x>W+20||s.y<H*.53||s.y>H+30)return;let sway=Math.sin(tick*.025+p.phase)*2*zoom;ctx.save();ctx.translate(s.x,s.y);ctx.scale(zoom,zoom);ctx.strokeStyle=p.color;ctx.lineWidth=p.type==='flower'?1.7:1.2;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(sway,-p.h*.5,sway*.7,-p.h);ctx.stroke();if(p.type==='flower'){ctx.fillStyle='#e8b9a3';for(let j=0;j<5;j++){ctx.beginPath();ctx.ellipse(sway*.7+Math.cos(j*1.25)*3,-p.h+Math.sin(j*1.25)*3,2.2,3,0,0,7);ctx.fill()}ctx.fillStyle='#e7d58b';ctx.beginPath();ctx.arc(sway*.7,-p.h,1.8,0,7);ctx.fill()}else{ctx.fillStyle=p.color;ctx.beginPath();ctx.ellipse(sway*.7-3,-p.h*.62,3,6,-.5,0,7);ctx.ellipse(sway*.7+3,-p.h*.8,3,6,.5,0,7);ctx.fill()}ctx.restore()});
+ creatures.forEach(c=>{const s=worldToScreen(c.x,c.y);if(s.x<-30||s.x>W+30||s.y<H*.53||s.y>H+30)return;ctx.save();ctx.translate(s.x,s.y);ctx.scale(zoom,zoom);ctx.rotate(c.dir);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,3, c.kind.size*1.2,2.4,0,0,7);ctx.fill();ctx.fillStyle=c.kind.color;ctx.beginPath();ctx.ellipse(0,0,c.kind.size*1.3,c.kind.size*.85,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(c.kind.size*.85,-1,c.kind.size*.58,0,7);ctx.fill();ctx.fillStyle='#18201b';ctx.beginPath();ctx.arc(c.kind.size, -2, .8,0,7);ctx.fill();ctx.strokeStyle=c.kind.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-c.kind.size*.6,2);ctx.lineTo(-c.kind.size,5);ctx.moveTo(c.kind.size*.4,2);ctx.lineTo(c.kind.size*.6,5);ctx.stroke();if(c.glow>0){ctx.globalAlpha=c.glow;ctx.strokeStyle='#f5e5a5';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,c.kind.size*2.2,0,7);ctx.stroke()}if(selected===c){ctx.strokeStyle='#f7e6ae';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,c.kind.size*2.7,0,7);ctx.stroke()}ctx.restore()});
+ particles.forEach(p=>{let s=worldToScreen(p.x,p.y);ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(s.x,s.y,p.r,0,7);ctx.fill()});ctx.globalAlpha=1;
+ if(rain>0){ctx.strokeStyle='#d5e8e8a0';ctx.lineWidth=1;for(let i=0;i<100;i++){let x=(i*97+tick*4)%W,y=(i*53+tick*9)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+12);ctx.stroke()}}
+ ctx.restore();
+ // Dome outline foreground
+ ctx.strokeStyle='#d8eadb35';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(W/2,H*.7,W*.49,H*.55,0,Math.PI,Math.PI*2);ctx.stroke();
+ if(mode==='map'){ctx.fillStyle='#10201dcc';ctx.fillRect(W/2-105,H/2-85,210,170);ctx.strokeStyle='#d5e8c8';ctx.strokeRect(W/2-105,H/2-85,210,170);plants.forEach(p=>{let x=W/2-100+(p.x+1000)/2000*200,y=H/2-80+(p.y+700)/1400*160;ctx.fillStyle='#9fbd86';ctx.fillRect(x,y,1,1)});creatures.forEach(c=>{let x=W/2-100+(c.x+1000)/2000*200,y=H/2-80+(c.y+700)/1400*160;ctx.fillStyle=c.kind.color;ctx.fillRect(x-1,y-1,3,3)})}
+}
+function update(){
+ if(speed===0)return;
+ tick++;worldTime+=speed;
+ if(tick%(220/speed|0)===0){day++;document.getElementById('day').textContent=String(day).padStart(3,'0')}
+ if(tick%900===0){weather=pick(['Clear','Soft wind','Cloudy','Clear']);document.getElementById('weather').textContent=weather}
+ if(tick%1200===0&&creatures.length<100){let parents=creatures.filter(c=>c.energy>65&&c.age>60);if(parents.length>1){let p=pick(parents);addCreature(p.x+rand(-30,30),p.y+rand(-30,30),p.kind);toast('A new life has entered the world.')} }
+ creatures.forEach(c=>{c.age+=.002*speed;c.energy-=.008*speed;c.wander-=speed;if(c.wander<=0){c.dir+=rand(-1.8,1.8);c.wander=rand(30,100)}c.vx+=(Math.cos(c.dir)*c.kind.speed-c.vx)*.025*speed;c.vy+=(Math.sin(c.dir)*c.kind.speed-c.vy)*.025*speed;c.x+=c.vx*speed;c.y+=c.vy*speed;if(Math.abs(c.x)>1050||Math.abs(c.y)>750)c.dir+=Math.PI*.7;if(c.energy<40&&Math.random()<.02){c.energy+=12}if(c.glow>0)c.glow-=.01*speed});
+ for(let i=creatures.length-1;i>=0;i--)if(creatures[i].energy<=0||creatures[i].age>500)creatures.splice(i,1);
+ plants.forEach(p=>p.age+=.001*speed);if(rain>0){rain-=.01*speed;if(tick%6===0&&plants.length<650)addPlant();}if(blessing>0){blessing-=.01*speed;creatures.forEach(c=>c.glow=.5)}
+ particles.forEach(p=>{p.x+=p.vx*speed;p.y+=p.vy*speed;p.life-=.012*speed});for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
+ if(tick%45===0){document.getElementById('population').textContent=creatures.length;let balance=clamp(Math.round(55+plants.length/18-creatures.length*.22),10,99);document.getElementById('balance').textContent=balance+'%';document.getElementById('healthbar').style.width=balance+'%';document.getElementById('era').textContent=day<20?'First Dawn':day<80?'Age of Wandering':day<180?'Green Age':'Age of Memory'}
+}
+function loop(){update();draw();requestAnimationFrame(loop)}loop();
+let toastTimer;function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{let a=b.dataset.action;if(a==='rain'){rain=100;weather='Rain';document.getElementById('weather').textContent='Rain';for(let i=0;i<45;i++)particles.push({x:rand(-700,700),y:rand(-450,450),vx:rand(-1,1),vy:rand(-2,1),life:1,r:2,color:'#b6d9e8'});toast('Rain gathers over the green reach.')}if(a==='bloom'){for(let i=0;i<90;i++)addPlant(rand(-850,850),rand(-550,550),Math.random()*.5);toast('New plants take root across the land.')}if(a==='creature'){let c=pick(species);addCreature(rand(-500,500),rand(-300,300),c);toast('A '+c.name+' has appeared. Its story begins now.')}if(a==='bless'){blessing=100;creatures.forEach(c=>{c.energy=Math.min(100,c.energy+35);c.glow=1});toast('A quiet warmth passes through every living thing.')}}));
+document.querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('active',x===b));toast(speed===0?'Time has paused.': 'Time flows at '+speed+'×.')}))
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:camX,cy:camY,moved:false};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){camX=drag.cx-dx/zoom;camY=drag.cy-dy/zoom}});
+canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){let p=screenToWorld(e.clientX,e.clientY),near=null,dist=28/zoom;creatures.forEach(c=>{let d=Math.hypot(c.x-p.x,c.y-p.y);if(d<dist){near=c;dist=d}});selected=near;if(near){document.getElementById('biome').textContent=near.name+' · '+near.kind.name;document.getElementById('description').textContent='Age '+Math.floor(near.age)+' · Energy '+Math.round(near.energy)+'%. This creature is moving freely through its world.';toast('You are observing '+near.name+'.')}}drag=null});
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*(e.deltaY<0?1.12:.89),.55,2.6)},{passive:false});
+document.getElementById('observe').onclick=()=>{mode='observe';document.getElementById('observe').classList.add('active');document.getElementById('map').classList.remove('active');toast('Observation mode.')};
+document.getElementById('map').onclick=()=>{mode=mode==='map'?'observe':'map';document.getElementById('map').classList.toggle('active',mode==='map');document.getElementById('observe').classList.toggle('active',mode!=='map');toast(mode==='map'?'World overview.':'Back to the living world.')};
+document.getElementById('log').onclick=()=>toast('Discoveries: new lives, changing weather, and a world still becoming.');
+})();
+</script>
+</body></html>
