@@ -2,13 +2,11 @@
 
 A small experimental world that grows while you watch.
 
-## Play it locally
+## Open the world
 
-1. Open the repository.
-2. Download `index.html` (or clone the repository).
-3. Open `index.html` in a modern browser.
+**[Play Living-Dome](https://isaiah68x.github.io/Living-Dome/)**
 
-The prototype is a single self-contained HTML file. It needs no build tools or external libraries.
+The hosted preview is served by GitHub Pages. The first publish may take a short while after Pages is enabled.
 
 ## Current prototype
 
@@ -24,4 +22,4 @@ The prototype is a single self-contained HTML file. It needs no build tools or e
 
 This is the first playable foundation, not the finished simulation. The inhabitants are currently simple autonomous agents; deeper intelligence, cultures, civilizations, long-term memory, richer terrain, and more complex evolution are future development.
 
-A hosted preview has not been configured yet.
+The prototype is a single self-contained HTML file. No build tools or external libraries are required.
